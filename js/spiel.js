@@ -48,15 +48,15 @@ function rohrStueck(f, x0, y0, x1, y1) {
 /* every touch lives for itself: { seite, art: ui | giessen | graben | ding | tippen, stoff, x, y (tank), vx, vy (previous) } */
 function punkt(ev) { var r = uiL.getBoundingClientRect(), m = ML.masse, k = m.h / r.height; return [(ev.clientX - r.left) * k, (ev.clientY - r.top) * k]; }
 SP.runter = function (id, x, y, breit) {
-    TON.wecke(); if (!SP.geweckt) { SP.geweckt = true; STIMME.vorladen(); } SP.ruhe = 0; SP.zeige = null; if (BED.puls) { BED.puls = null; BED.neu = true; }
+    TON.wecke(); if (!SP.geweckt) { SP.geweckt = true; STIMME.vorladen(); } SP.ruhe = 0; var half = SP.zeige && SP.zeige.art === 'misch'; SP.zeige = null; if (BED.puls) { BED.puls = null; BED.neu = true; }
     if (breit) { SP.finger[id] = { art: 'hand' }; return; }         // the ball of a hand: does nothing and blocks nothing
     if (SP.zuschauen) { SP.zuschauenAus(); SP.finger[id] = { art: 'ui' }; return; }
     if (SP.polaroid && Math.abs(x - SP.polaroid.x) < 150 && Math.abs(y - SP.polaroid.y) < 150 && SP.polaroid.t > 0.7 && !BED.tafel) { SP.finger[id] = { art: 'ui', nachher: SP.fotoSichern }; return; }       // on lifting: only then Safari allows sharing
-    var t = BED.treffer(x, y); if (t) { SP.finger[id] = { art: 'ui', feld: t, t: 0, x: x, y: y }; BED.druck[t.was + (t.was === 'gruppe' ? t.wert[0] + '' + t.wert[1] : t.was === 'szene' ? t.wert : '')] = 1; BED.neu = true; if (t.was === 'eltern') { TON.spiel('tipp'); return; } knopfdruck(t); return; }
+    var t = BED.treffer(x, y); if (half && !(t && t.was === 'wahl')) { hilfeEnde(); if (t && t.was === 'gruppe') { BED.male(); } } SP.vorher = null; if (t) { SP.finger[id] = { art: 'ui', feld: t, t: 0, x: x, y: y }; BED.druck[t.was + (t.was === 'gruppe' ? t.wert[0] + '' + t.wert[1] : t.was === 'szene' ? t.wert : '')] = 1; BED.neu = true; if (t.was === 'eltern') { TON.spiel('tipp'); return; } knopfdruck(t); return; }
     if (BED.tafel) { SP.finger[id] = { art: 'ui' }; return; }
     var p = ML.zuFeld(x, y), seite = p[0] < 625 ? 0 : 1, k = BED.seiten[seite].wahl, f = SP.finger[id] = { seite: seite, stoff: k, x: p[0], y: p[1], vx: p[0], vy: p[1], x0: p[0], y0: p[1], t: 0, still: 0, weg: 0, art: 'giessen' };
     if (p[0] < -30 || p[0] > 1280 || p[1] < -30 || p[1] > 1030) { f.art = 'ui'; return; } f.x = f.vx = ML.klemm(p[0], 6, 1244); f.y = f.vy = ML.klemm(p[1], 6, 990);
-    if (BED.start) { titelBricht(f); } SP.beruehrt = true;
+    if (BED.start) { titelBricht(f); } if (!SP.titelT) { SP.beruehrt = true; }
     var d = DINGE.bei(f.x, f.y); if (d && k === 'SCHAUFEL') { DINGE.weg(d); f.art = 'graben'; return; } if (d) { f.art = 'ding'; f.ding = d; return; }
     if (TIERE.blaseTippen(f.x, f.y)) { f.art = 'tippen'; return; } if (TIERE.hamsterTippen(f.x, f.y)) { f.hamster = true; f.art = 'tippen'; return; }
     if (k === 'SCHAUFEL') { f.art = 'graben'; TON.spiel('klack', { pan: pan(f.x), laut: 0.5 }); return; } if (['VENTILATOR', 'STOPFEN', 'WIPPE', 'WASSERRAD'].indexOf(k) >= 0) { f.art = 'ding'; f.ding = DINGE.neu(k, f.x, f.y); f.frisch = true; TIERE.spritz(f.ding.x, f.ding.y, 8, '#ffe08a', true); SP.nutze('werkzeug', k); return; }
@@ -100,7 +100,8 @@ TIERE.entdecke = function (id, x, y) { if (!SP.entdeckt[id] && !BED.start) { rea
 var RSATZ = {}; REAKTIONEN.forEach(function (r) { RSATZ[r[0]] = r[6]; });
 var sprechPause = 0;
 // what a new scene does by itself does not count: only after the first touch
-function reaktion(id, x, y) { if (SP.entdeckt[id] || !RSATZ[id] || !SP.beruehrt) { return; } if (sprechPause > 0) { return; } sprechPause = 1.5; SP.entdecke(id, x, y, RSATZ[id]); }
+function reaktion(id, x, y) { if (SP.entdeckt[id] || !RSATZ[id] || !SP.beruehrt) { return; } if (sprechPause > 0) { return; } sprechPause = 3.6;       // time to look at the picture and to listen
+     SP.entdecke(id, x, y, RSATZ[id]); }
 export const LOB = ['Toll gemacht!', 'Super!', 'Wow!', 'Klasse!', 'Das ist ja verrückt!', 'Ihr seid tolle Forscher!'];
 
 /* ---- after a new map: discoveries, buds, sounds ---- */
@@ -116,7 +117,7 @@ F.aufKarte = function () {
     m.blubbern += Math.min(0.12, z[S.LAVA] / 9000); m.knistern = Math.min(0.9, (z[S.FEUER] + z[S.GLUT] * 0.6) / 170); m.zischen = Math.min(0.9, z[S.DAMPF] / 700 + z[S.FEUER] / 900); m.britzeln += Math.min(0.8, z[S.FUNKE] / 130); m.funkeln += Math.min(0.3, z[S.GLITZERNEBEL] / 400);
     var w = 0; Object.keys(SP.finger).forEach(function (id) { if (SP.finger[id].stoff === 'WIND') { w = 0.6; } }); DINGE.liste.forEach(function (d) { if (d.art === 'VENTILATOR' && d.an) { w += 0.16; } }); m.wind = Math.min(0.8, w + (SP.schuetteln > 0 ? 0.3 : 0)); TON.mengen(m, ort); SP.klangMenge = m;
     if (BED.start) { return; }
-    for (var id in da) { if (+id < 100 && !SP.entdeckt[id]) { reaktion(id, (da[id][0] + 0.5) * 7.8, (da[id][1] + 0.5) * 7.8); if (sprechPause === 1.5) { break; } } }
+    for (var id in da) { if (+id < 100 && !SP.entdeckt[id]) { reaktion(id, (da[id][0] + 0.5) * 7.8, (da[id][1] + 0.5) * 7.8); if (sprechPause === 3.6) { break; } } }
     TIERE.nachKarte(z, m.wind > 0.1);
     var sz = SP.szene; if (sz && sz.wunsch && !SP.wunschDa && SP.szeneZeit > 5) { var ja = sz.wunsch(z); if (SP.wunschVor == null) { SP.wunschVor = ja; } if (ja && !SP.wunschVor) { SP.wunschDa = true; SP.geschafft[sz.id] = 1; ML.merke('geschafft', SP.geschafft); SP.nutze('szene', sz.id, 'Wunsch erfüllt'); STIMME.sag(sz.satz); TON.spiel('zusammen'); ZAUBER.los(sz.zauber, 625, 520, 'GLITZER', 'GLITZER'); if (TIERE.hamster) { TIERE.hamster.freut = 4; } } }
 };
@@ -143,12 +144,12 @@ SP.lade = function (id, still) {
     [s.links, s.rechts].forEach(function (k, i) { BED.seiten[i].wahl = k; GRUPPEN.forEach(function (g, n) { if (g.indexOf(k) >= 0) { BED.seiten[i].gruppe = n; } }); }); SP.blende = 1; if (!still) { STIMME.sag(s.name + '!', { vorrang: true }); TON.spiel('zauber'); } SP.nutze('szene', s.id, 'geöffnet'); SP.nutzeSzene();
 };
 SP.titel = function () { neueSzene('leer'); BED.start = true; F.fuelle(bauTitel); SP.tagZiel = 0.78; F.tag = 0.78; TIERE.hamsterNeu(625, 760); SP.nutze('schirm', 'start'); };
-/* the first touch: the letters turn into sand, water, lava ... and fall */
+/* the first touch: the letters turn into sand, water, snow and gravel and fall. What that makes by itself is not a discovery yet, the next touch counts */
 function titelBricht(f) {
     if (!BED.start) { return; } BED.start = false; BED.neu = true; SP.szeneZeit = 0; SP.titelT = 0.001; TON.spiel('zusammen'); STIMME.sag('Los geht es! Schüttet und mischt!', { vorrang: true }); SP.nutzeSzene();
 }
 function titelFaellt(dt) {
-    var alt = SP.titelT; SP.titelT += dt; var bunt = ['SAND', 'WASSER', 'GLITZER', 'SCHNEE', 'SCHLEIM', 'SAMEN', 'KIES', 'BLUMENKERN']; if (Math.floor(alt / 0.05) !== Math.floor(SP.titelT / 0.05)) { var p = Math.min(1, SP.titelT / 0.7); for (var i = 0; i < 6; i++) { var x = (i + Math.random()) * 208, y = zuf(200, 720); F.male({ art: 2, x: x, y: y, r: 90, r2: 70, m: bunt[Math.floor(x / 1250 * bunt.length)], modus: 131072, dichte: 0.5 + p * 0.5 }); } } if (SP.titelT > 1.3) { F.male({ art: 3, x: 0, y: 0, x2: 1250, y2: 1000, r: 1, m: 'SAND', modus: 131072 }); SP.titelT = 0; }
+    var alt = SP.titelT; SP.titelT += dt; var bunt = ['WASSER', 'SAND', 'SCHNEE', 'SAND', 'SCHNEE', 'KIES']; if (Math.floor(alt / 0.05) !== Math.floor(SP.titelT / 0.05)) { var p = Math.min(1, SP.titelT / 0.7); for (var i = 0; i < 6; i++) { var x = (i + Math.random()) * 208, y = zuf(200, 720); F.male({ art: 2, x: x, y: y, r: 90, r2: 70, m: bunt[Math.floor(x / 1250 * bunt.length)], modus: 131072, dichte: 0.5 + p * 0.5 }); } } if (SP.titelT > 1.3) { F.male({ art: 3, x: 0, y: 0, x2: 1250, y2: 1000, r: 1, m: 'SAND', modus: 131072 }); SP.titelT = 0; }
 }
 SP.sichern = async function () {
     if (BED.start || !F.motor || F.motor.verloren || SP.sichert) { return; } SP.sichert = true; try { var d = await F.motor.feldLesen(), klein = document.createElement('canvas'), voll = await F.foto(), m = ML.masse, k = voll.height / m.h; klein.width = 320; klein.height = 256; klein.getContext('2d').drawImage(voll, m.fx * k, m.fy * k, m.fb * k, m.fh * k, 0, 0, 320, 256); await SPEICHER.feldLegen({ b: F.b, szene: SP.szene.id, tag: F.tag, dinge: DINGE.stand(), tiere: { f: TIERE.fische.map(function (f) { return [f.x, f.y]; }), w: TIERE.wuermer.map(function (w) { return w.g[0]; }), m: TIERE.murmeln.map(function (q) { return [q.x, q.y]; }) }, bild: klein.toDataURL('image/jpeg', 0.8) }, d); SP.gesichert = SP.zeit; } catch (e) { /* next time */ } SP.sichert = false;
@@ -184,12 +185,14 @@ function hilfeDenken(dt) {
     if (SP.ruhe > 75 && !SP.zeige) { SP.zuschauenAn(); return; }
     if (SP.ruhe > 15 && !SP.zeige && (SP.zeigePause || 0) < SP.zeit) {
         var kannst = {}; GRUPPEN.forEach(function (g) { g.forEach(function (k) { kannst[k] = 1; }); }); var l = BUCH.liste.filter(function (e) { return !SP.entdeckt[e.id] && e.r && e.a && e.b && kannst[e.a] && kannst[e.b]; }); var e = SP.tipp && !SP.entdeckt[SP.tipp.id] && SP.tipp.a && kannst[SP.tipp.a] && kannst[SP.tipp.b] ? SP.tipp : ML.waehle(l); if (!e) { SP.ruhe = 5; return; }
-        SP.zeige = { art: 'misch', t: 0, e: e, x: zuf(420, 830) }; STIMME.sag(BUCH.tipp(e)); setzeSeite(0, e.a); setzeSeite(1, e.b);
+        SP.zeige = { art: 'misch', t: 0, e: e, x: zuf(420, 830) }; STIMME.sag(BUCH.tipp(e)); SP.vorher = BED.seiten.map(function (s) { return { gruppe: s.gruppe, wahl: s.wahl }; }); setzeSeite(0, e.a); setzeSeite(1, e.b);
     }
 }
+// the help shows its jars only for a while: afterwards, or as soon as somebody touches the screen, the children have their own ones back
+function hilfeEnde() { if (SP.vorher) { SP.vorher.forEach(function (v, i) { Object.assign(BED.seiten[i], v); }); SP.vorher = null; BED.neu = true; } }
 function setzeSeite(i, k) { var s = BED.seiten[i]; GRUPPEN.forEach(function (g, n) { if (g.indexOf(k) >= 0) { s.gruppe = n; } }); s.wahl = k; BED.neu = true; }
 function zeigeDenken(dt) {
-    var z = SP.zeige; if (!z) { return; } z.t += dt; if (z.art !== 'misch') { return; } var t = z.t, seite = t < 3.6 ? 0 : 1, q = t < 3.6 ? t : t - 3.6, k = seite ? z.e.b : z.e.a; if (t > 7.6) { SP.zeige = null; BED.puls = null; BED.neu = true; SP.ruhe = 2; SP.zeigePause = SP.zeit + 14; return; }
+    var z = SP.zeige; if (!z) { return; } z.t += dt; if (z.art !== 'misch') { return; } var t = z.t, seite = t < 3.6 ? 0 : 1, q = t < 3.6 ? t : t - 3.6, k = seite ? z.e.b : z.e.a; if (t > 7.6) { hilfeEnde(); SP.zeige = null; BED.puls = null; BED.neu = true; SP.ruhe = 2; SP.zeigePause = SP.zeit + 14; return; }
     if (q < 1.3) { if (!BED.puls || BED.puls.k !== k || BED.puls.seite !== seite) { BED.puls = { seite: seite, k: k, t: 0 }; } BED.puls.t += dt; BED.neu = true; } else if (BED.puls) { BED.puls = null; BED.neu = true; }
     if (q > 2 && q < 3.3) { var f = z.f = z.f && z.f.stoff === k ? z.f : { stoff: k, seite: seite }; giesse(f, dt, z.x, 330, z.x + Math.sin(t * 5) * 8, 330); if (GLAEDER[k] !== 'fest') { z.y = 330; } }
 }

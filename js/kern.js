@@ -2,7 +2,7 @@
    the picture is always 1000 high; the tank (field) in the middle is 1250 x 1000 field units, shown 1077.5 x 862 units large. */
 var suche = new URLSearchParams(location.search);
 export const ML = {
-    VERSION: '1.0.0',
+    VERSION: '1.0.1',
     frage: function (n) { return suche.get(n); },
     test: suche.has('test'),
     fehler: [],

@@ -1,7 +1,7 @@
 /* MatschLAB - sw.js: offline. The app files are stored at installation; a new version replaces them.
    VERSION, STAND and the list are written by tools\Update-Dateilisten.ps1 - do not edit by hand. */
-var VERSION = '1.0.0';
-var STAND = 'de7a13e848';
+var VERSION = '1.0.1';
+var STAND = 'd5de4eb593';
 var KERN = 'matschlab-' + VERSION + '-' + STAND;
 var STIMME = 'matschlab-stimme';      // the voice files survive app updates: their names carry a checksum
 var STIMMEN = ['stimme/s0-bebe5281.bin'];
