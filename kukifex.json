@@ -1,0 +1,10 @@
+{
+    "titel": "MatschLAB",
+    "text": "Sand, Wasser, Lava mischen",
+    "bild": "img/app-512.png",
+    "farbe": "#2f2370",
+    "status": "preview",
+    "ab": 4,
+    "reihenfolge": 12,
+    "version": "js/kern.js"
+}

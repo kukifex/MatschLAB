@@ -1,0 +1,36 @@
+/* MatschLAB - app.css. The game lives on three canvases; this styles the few HTML parts around them. */
+html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #140b30;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; touch-action: none; overscroll-behavior: none;
+    font-family: "Arial Rounded MT Bold", -apple-system, "Segoe UI", system-ui, sans-serif;
+}
+canvas { position: fixed; left: 0; top: 0; display: block; touch-action: none; }
+
+#lade { position: fixed; left: 50%; top: 50%; width: 130px; margin: -65px; border-radius: 30px; animation: lade 1.4s ease-in-out infinite alternate; }
+@keyframes lade { from { transform: scale(.92); opacity: .65; } to { transform: scale(1.04); opacity: 1; } }
+
+/* portrait: a picture asks to turn the tablet */
+#drehen { display: none; position: fixed; inset: 0; z-index: 20; background: radial-gradient(circle at 50% 40%, #3b2170, #140b30); align-items: center; justify-content: center; }
+body.hoch #drehen { display: flex; }
+#drehen .tablet { width: 150px; height: 214px; border: 12px solid #ffe6b0; border-radius: 26px; position: relative; overflow: hidden; background: #cfeaff; animation: drehen 2.6s ease-in-out infinite; }
+#drehen .tablet i { position: absolute; left: 0; right: 0; bottom: 0; height: 46%; background: linear-gradient(#ffb52e, #c81e06); }
+@keyframes drehen { 0%, 25% { transform: rotate(0deg); } 55%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+
+#eltern { position: fixed; inset: 0; z-index: 30; background: rgba(16, 8, 44, .72); display: flex; align-items: center; justify-content: center; font-family: -apple-system, "Segoe UI", system-ui, sans-serif; }
+#eltern[hidden] { display: none; }
+#eltern .blatt { background: #fffdf6; border-radius: 22px; padding: 22px 28px; width: min(820px, 90vw); max-height: 90vh; overflow: auto; box-sizing: border-box; font-size: 17px; line-height: 1.4; color: #2a1a4a; box-shadow: 0 20px 60px rgba(0, 0, 0, .5); touch-action: pan-y; }
+#eltern h2 { margin: 0 0 10px; font-size: 26px; }
+#eltern .zwei { display: grid; grid-template-columns: 1fr 1.35fr; gap: 26px; }
+#eltern label { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+#eltern input[type=checkbox] { width: 28px; height: 28px; accent-color: #7a4ad8; }
+#eltern select { font-size: 17px; padding: 6px 8px; border-radius: 8px; margin-left: auto; }
+#eltern p { margin: 8px 0; }
+#eltern .klein { font-size: 13.5px; color: #6a5f86; }
+#eltern .fotos { display: flex; gap: 10px; overflow-x: auto; padding: 4px 0; touch-action: pan-x; }
+#eltern .fotos button { flex: none; padding: 0; border: 0; background: none; }
+#eltern .fotos img { height: 92px; border-radius: 6px; box-shadow: 0 2px 8px rgba(0, 0, 0, .35); display: block; }
+#eltern .knoepfe { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 14px; }
+#eltern .knoepfe button { font: 600 17px -apple-system, "Segoe UI", system-ui, sans-serif; padding: 11px 20px; border-radius: 12px; border: 2px solid #7a4ad8; background: #fff; color: #4a2a9a; }
+#eltern .knoepfe .haupt { background: #7a4ad8; color: #fff; }
+@media (max-width: 700px) { #eltern .zwei { grid-template-columns: 1fr; gap: 4px; } }
+#fehler { position: fixed; left: 8px; bottom: 8px; z-index: 99; max-width: 90vw; max-height: 45vh; overflow: auto; background: #b00020; color: #fff; font: 12px/1.35 monospace; padding: 8px; white-space: pre-wrap; margin: 0; }

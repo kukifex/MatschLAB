@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <title>MatschLAB</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="MatschLAB">
+    <meta name="theme-color" content="#1a1040">
+    <meta name="description" content="Sand, Wasser, Lava, Eis und Samen zu zweit mit den Fingern mischen. Ab 4, ohne Lesen.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="apple-touch-icon" sizes="180x180" href="img/app-180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="img/app-167.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="img/app-152.png">
+    <link rel="icon" type="image/png" sizes="192x192" href="img/app-192.png">
+    <link rel="stylesheet" href="css/app.css">
+    <script>
+        // tests: a module that does not load reports at once
+        if (/[?&]test=1/.test(location.search)) { addEventListener('error', function (e) { if (!window.SP) { fetch('/_bericht', { method: 'POST', body: JSON.stringify({ fertig: true, ok: false, ladefehler: (e.message || 'nicht geladen: ' + (e.target.src || '')) + ' ' + (e.filename || '') + ':' + e.lineno }) }); } }, true); }
+    </script>
+</head>
+<body>
+    <canvas id="feld"></canvas>
+    <canvas id="ui"></canvas>
+    <canvas id="leben"></canvas>
+
+    <img id="lade" src="img/app-192.png" alt="">
+
+    <div id="drehen" aria-hidden="true"><div class="tablet"><i></i></div></div>
+
+    <div id="eltern" hidden>
+        <div class="blatt">
+            <h2>Für Eltern</h2>
+            <div class="zwei">
+                <div>
+                    <label><input type="checkbox" id="e-geraeusche"> Geräusche</label>
+                    <label><input type="checkbox" id="e-musik"> Musik</label>
+                    <label><input type="checkbox" id="e-stimme"> Stimme</label>
+                    <label>Bildqualität <select id="e-qualitaet"><option value="auto">Automatisch</option><option value="hoch">Hoch (fein)</option><option value="spar">Sparsam (kühler)</option></select></label>
+                </div>
+                <div>
+                    <p><b>Zu zweit:</b> Jedes Kind hat am Rand sein eigenes Regal. Links schüttet links, rechts schüttet rechts. Schütten beide auf dieselbe Stelle, passiert etwas Besonderes.</p>
+                    <p><b>Tipp:</b> Wischen mit vier oder fünf Fingern wechselt auf dem iPad die App. Dagegen hilft der geführte Zugriff: Einstellungen → Bedienungshilfen → Geführter Zugriff, dann im Spiel dreimal die obere Taste drücken.</p>
+                </div>
+            </div>
+            <div id="e-fotos" class="fotos"></div>
+            <p class="klein">Kein Konto, keine Werbung, keine Daten verlassen das Gerät. Die Stimme ist computererzeugt (Supertonic 3). <span id="e-version"></span><br><span id="e-technik"></span></p>
+            <div class="knoepfe">
+                <button type="button" id="e-nutzung">Nutzung ansehen</button>
+                <button type="button" id="e-neu">Neu laden</button>
+                <button type="button" id="e-zu" class="haupt">Fertig</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="js/start.js"></script>
+</body>
+</html>
